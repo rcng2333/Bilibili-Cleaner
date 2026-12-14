@@ -8,7 +8,7 @@
 ![资源版本](https://img.shields.io/badge/热更新资源-1.21.1-f06491)
 [![GPL v3](https://img.shields.io/badge/License-GPL--3.0--only-5865a8)](LICENSE)
 
-[**下载源码 ZIP**](https://github.com/rcng2333/Bilibili-Cleaner/archive/refs/heads/main.zip) · [快速开始](#快速开始) · [使用说明](USAGE.md) · [还原](#还原) · [反馈问题](https://github.com/rcng2333/Bilibili-Cleaner/issues)
+[**下载源码 ZIP**](https://github.com/rcng2333/Bilibili-Cleaner/archive/refs/heads/main.zip) · [快速开始](#快速开始) · [暂停更新](#暂停更新) · [使用说明](USAGE.md) · [还原](#还原) · [反馈问题](https://github.com/rcng2333/Bilibili-Cleaner/issues)
 
 </div>
 
@@ -44,6 +44,21 @@
 > [!TIP]
 > 首页搜索框平时隐藏。把鼠标移到顶部的“推荐”等频道上，再移入浮出的输入框即可搜索。
 
+## 暂停更新
+
+**默认保留官方更新。** 如果想暂时停留在当前版本，先从系统托盘完全退出客户端，再按需选择。每次切换后重新打开客户端即可。
+
+| 想做什么 | 双击运行 | 界面精简 |
+| --- | --- | --- |
+| 暂停整包更新和已识别的增量更新 | `PauseUpdates.cmd` | 保持现状，支持单独使用 |
+| 恢复官方更新 | `ResumeUpdates.cmd` | 保持现状 |
+| 撤销全部修改 | `Restore.cmd` | 一并还原 |
+
+已经使用首版的用户，请把新版解压到原工具目录，保留 `backup/`，直接运行 `PauseUpdates.cmd`。暂停期间，“设置 → 关于”中的检查按钮会显示“更新已暂停”。
+
+> [!WARNING]
+> 暂停也会影响手动检查和安全修复。建议定期恢复更新。已下载的安装包、外部更新程序和未来变更的更新机制不在控制范围内。[查看验证方法和适用范围](USAGE.md#暂停与恢复更新)
+
 ## 还原
 
 完全退出客户端，在**当初应用补丁的目录**双击 **`Restore.cmd`**。还原会核对原包指纹，不需要 Node.js。
@@ -60,9 +75,9 @@
 </details>
 
 <details>
-<summary>会一直在后台运行吗？会阻止官方更新吗？</summary>
+<summary>会一直在后台运行吗？重新应用补丁会改变更新设置吗？</summary>
 
-脚本执行完即退出。它只修改本地界面资源，不添加启动项，不配置代理，不冻结更新。官方更新可能覆盖补丁。
+脚本执行完即退出，不添加启动项，不配置代理。重新运行 `Apply.cmd` 会保留当前的更新开关状态。官方更新可能覆盖补丁。
 
 </details>
 

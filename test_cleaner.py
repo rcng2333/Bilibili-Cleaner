@@ -10,10 +10,72 @@ import cleaner as c
 
 class LocalBuild(TestCase):
     def test_shortcuts(self):
-        for action in ("apply", "check", "restore"):
-            wrapper = (c.ROOT / (action.title() + ".cmd")).read_text(encoding="ascii")
+        for action in ("apply", "check", "restore", "pause-updates", "resume-updates"):
+            wrapper = (c.ROOT / (action.title().replace("-", "") + ".cmd")).read_text(encoding="ascii")
             self.assertIn("python -X utf8 cleaner.py " + action, wrapper.splitlines())
             self.assertIn("exit /b %result%", wrapper)
+
+    def test_update_entries(self):
+        _, entries, body = c.parse(c.BACKUP.read_bytes())
+        changes = c.pause_changes(entries, body)
+        self.assertEqual(set(changes), {c.UPDATER, c.FETCH, c.SETTINGS})
+        self.assertIn("更新已暂停", changes[c.SETTINGS].decode())
+        self.assertIn("return bcPauseDesktopPatches(JSON.parse(buffer.toString()));", changes[c.FETCH].decode())
+        js = changes[c.UPDATER].decode()
+        methods = []
+        for name in ("checkForUpdates", "downloadUpdate"):
+            start = js.index("\n    " + name + "(")
+            methods.append(js[start:js.index("\n    }", start)+6])
+        script = c.PATCH_FILTER + """
+        const assert = require('node:assert/strict');
+        const row = {v:"1.22.0", on:true, s:"demo", b:"0~999", bc:1000, sv:"1.9.0", ev:"", fix:0};
+        const obj = {patchInfo:[row], player:{enabled:true}, other:[1,2]};
+        assert.deepEqual(bcPauseDesktopPatches(obj),{patchInfo:[],player:{enabled:true},other:[1,2]});
+        for (const val of [null,1,"text",[],{}, {data:{patchInfo:[row]}},
+                {patchInfo:[row,null]}, {patchInfo:[{v:"1"}]}, {patchInfo:"other"}]) {
+            const before = JSON.stringify(val);
+            assert.equal(bcPauseDesktopPatches(val),val);
+            assert.equal(JSON.stringify(val),before);
+        }
+        class Updater {
+        """ + "".join(methods) + """
+        }
+        (async()=>{
+            const u = new Updater();
+            u._logger = {info(){}};
+            assert.equal(await u.checkForUpdates(),null);
+            assert.deepEqual(await u.downloadUpdate({}),[]);
+        })().catch(e=>{console.error(e); process.exitCode=1});
+        """
+        subprocess.run(["node.exe"], input=script.encode(), check=True)
+
+    def test_pause_independent_of_theme(self):
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            target = folder / c.ASAR.name
+            target.write_bytes(c.BACKUP.read_bytes())
+            saved = folder / "backup" / target.name
+            (folder / ".version").write_text("1.21.1")
+            with patch.multiple(c, ASAR=target, RESOURCE=folder, BACKUP=saved,
+                                STATE=saved.with_suffix(".json")), patch.object(c, "ensure_closed"):
+                c.run("pause-updates")
+                self.assertIn(c.PAUSE_MARK.encode(), target.read_bytes())
+                self.assertNotIn(b"bc-dynamic-channels", target.read_bytes())
+                c.run("resume-updates")
+                self.assertEqual(c.sha(target.read_bytes()), c.ORIGINAL)
+                c.run("apply")
+                clean_hash = c.sha(target.read_bytes())
+                c.run("pause-updates")
+                both = target.read_bytes()
+                self.assertIn(c.PAUSE_MARK.encode(), both)
+                self.assertIn(b"bc-dynamic-channels", both)
+                c.run("apply")
+                self.assertEqual(c.sha(target.read_bytes()), c.sha(both))
+                c.run("resume-updates")
+                self.assertEqual(c.sha(target.read_bytes()), clean_hash)
+                c.run("pause-updates")
+                c.run("restore")
+                self.assertEqual(c.sha(target.read_bytes()), c.ORIGINAL)
 
     def test_unknown_build(self):
         with TemporaryDirectory() as tmp:

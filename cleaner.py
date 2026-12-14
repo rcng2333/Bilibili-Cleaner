@@ -16,6 +16,27 @@ ASAR = RESOURCE / "f9b609ed99160d8c.asar"
 ORIGINAL = "6e89d29cf997a2a53dbd717e1819dd5993e94380a7f5ee266ad84ad74ae0bc16"
 BACKUP = ROOT / "backup" / "1.21.1" / ASAR.name
 STATE = BACKUP.with_suffix(".json")
+UPDATER = "node_modules/electron-updater/out/AppUpdater.js"
+SETTINGS = "render/assets/Settings.2c3595c5.js"
+PAUSE_MARK = "Bilibili Cleaner: update check paused"
+
+FETCH = "node_modules/node-fetch/lib/index.js"
+
+# Only the desktop app config has this top-level rollout list. Leave
+# unfamiliar shapes untouched, including mixed arrays and nested fields.
+PATCH_FILTER = """
+function bcPauseDesktopPatches(config) {
+    const list = config && config.patchInfo;
+    if (Array.isArray(list) && list.length && list.every(p => p &&
+        typeof p.v === "string" && typeof p.on === "boolean" &&
+        typeof p.s === "string" && typeof p.b === "string" &&
+        Number.isInteger(p.bc) && typeof p.sv === "string" &&
+        typeof p.ev === "string" && Number.isInteger(p.fix))) {
+        config.patchInfo = [];
+    }
+    return config;
+}
+"""
 
 # Vue 3.2.37's compiled v-for + v-memo convention. renderList passes the
 # previous VNode at this position as argument four and replaces its old array
@@ -225,11 +246,39 @@ def changes(entries, body):
     return result
 
 
-def build(data):
+def pause_changes(entries, body):
+    # Stop before emitting checking-for-update or fetching update metadata.
+    # Return the same value the updater uses when inactive.
+    updater = bytes(chunk(body, entries[UPDATER])).decode()
+    for signature, replacement in [
+        ("checkForUpdates()", f'this._logger.info("{PAUSE_MARK}"); return Promise.resolve(null);'),
+        ("downloadUpdate(cancellationToken = new builder_util_runtime_1.CancellationToken())",
+         "return Promise.resolve([]);"),
+    ]:
+        start = "\n    " + signature + " {"
+        check(updater.count(start) == 1, "找不到唯一更新入口")
+        left = updater.index(start) + len(start)
+        right = updater.index("\n    }", left)
+        updater = updater[:left] + "\n        " + replacement + updater[right:]
+    settings = bytes(chunk(body, entries[SETTINGS])).decode()
+    settings = edit(settings, r'_hoisted_10$2=createTextVNode("\u68C0\u67E5\u66F4\u65B0")',
+                    '_hoisted_10$2=createTextVNode("更新已暂停")')
+    settings = edit(settings, 'class:"about-button mr_sm",onClick:V},{default:withCtx(()=>[_hoisted_10$2])',
+                    'class:"about-button mr_sm",disabled:true,title:"运行 ResumeUpdates.cmd 恢复更新"},{default:withCtx(()=>[_hoisted_10$2])')
+    fetch = bytes(chunk(body, entries[FETCH])).decode()
+    fetch = edit(fetch, 'return JSON.parse(buffer.toString());',
+                 'return bcPauseDesktopPatches(JSON.parse(buffer.toString()));')
+    return {UPDATER: updater.encode(), SETTINGS: settings.encode(),
+            FETCH: (fetch + "\n" + PATCH_FILTER).encode()}
+
+
+def build(data, *, paused=False, clean=True):
     check(sha(data) == ORIGINAL, "仅支持已核对的 1.21.1 原版资源")
     check(shutil.which("node.exe"), "找不到 node.exe，请安装 Node.js 并重新打开终端。还原不需要 Node.js。")
     header, entries, body = parse(data)
-    updates = changes(entries, body)
+    updates = changes(entries, body) if clean else {}
+    if paused:
+        updates.update(pause_changes(entries, body))
     parts, cursor = [], 0
     for key, entry in sorted(entries.items(), key=lambda pair: int(pair[1]["offset"])):
         part = chunk(body, entry)
@@ -257,7 +306,7 @@ def build(data):
     for name, code in updates.items():
         if name.endswith(".js"):
             subprocess.run(["node.exe", "--input-type=module", "--check"], input=code, check=True)
-    print(f"已复核 {len(new)} 个文件，改动 {len(updates)} 个渲染资源，JS 语法检查通过。")
+    print(f"已复核 {len(new)} 个文件，改动 {len(updates)} 个资源，JS 语法检查通过。")
     return patched
 
 
@@ -304,19 +353,30 @@ def run(action):
     record = json.loads(STATE.read_text()) if STATE.is_file() else {}
     installed = current != ORIGINAL and current in (record.get("patched"), record.get("previous"))
     check(current == ORIGINAL or installed, "资源指纹不匹配。若已打过补丁，请使用含原 backup 的工具目录。")
-    print(f"{ASAR}\n状态：{'已应用' if installed else '原版'}\nSHA-256 {current}")
+    paused = installed and PAUSE_MARK.encode() in data
+    clean = installed and (not paused or b"bc-dynamic-channels" in data)
+    print(f"{ASAR}\n界面精简：{'已应用' if clean else '未应用'}    更新暂停：{'已开启' if paused else '未开启'}\nSHA-256 {current}")
     if action == "status" or (action == "restore" and not installed):
         return
+    if action == "resume-updates" and not paused:
+        print("未暂停更新，无需写入。")
+        return
+    if action == "pause-updates":
+        paused = True
+    elif action == "resume-updates":
+        paused = False
+    if action == "apply" or (action == "check" and not installed):
+        clean = True
     if installed:
         original = BACKUP.read_bytes()
         check(sha(original) == ORIGINAL, "备份校验失败，已停止")
     else:
         original = data
-    if action == "restore":
+    if action == "restore" or (action == "resume-updates" and not clean):
         replace_file(ASAR, original, current)
         print("已还原并验证原包 SHA-256。")
         return
-    patched = build(original)
+    patched = build(original, paused=paused, clean=clean)
     print("补丁 SHA-256", sha(patched))
     if action == "check":
         if installed:
@@ -341,11 +401,12 @@ def run(action):
     os.replace(temp.name, STATE)
     replace_file(ASAR, patched, current)
     print("补丁已应用。原包备份在", BACKUP)
+    print("更新检查已暂停，包括手动检查。运行 ResumeUpdates.cmd 恢复。" if paused else "已保留客户端原生更新机制。")
 
 
 if __name__ == "__main__":
-    cli = argparse.ArgumentParser(description=__doc__, epilog="status 查看状态 | check 只读检查 | apply 应用或升级 | restore 还原")
-    cli.add_argument("action", choices=["status", "check", "apply", "restore"])
+    cli = argparse.ArgumentParser(description=__doc__, epilog="status 查看状态 | check 只读检查 | apply 精简 | pause-updates 暂停更新 | resume-updates 恢复更新 | restore 全部还原")
+    cli.add_argument("action", choices=["status", "check", "apply", "pause-updates", "resume-updates", "restore"])
     try:
         run(cli.parse_args().action)
     except (ValueError, OSError, KeyError, subprocess.CalledProcessError) as error:
