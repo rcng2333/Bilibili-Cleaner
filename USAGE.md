@@ -17,7 +17,7 @@
 
 ## 应用
 
-1. 从仓库首页点击 **Code → Download ZIP**，将整个压缩包解压到独立、可写的目录。不要在压缩包预览窗口里运行脚本。
+1. 从 [Releases](https://github.com/rcng2333/Bilibili-Cleaner/releases/latest) 下载 **Source code (zip)**，将整个压缩包解压到独立、可写的目录。不要在压缩包预览窗口里运行脚本。
 2. 安装 [Python 3.12 或更新版本](https://www.python.org/downloads/windows/) 和 [Node.js](https://nodejs.org/)。确保在新打开的 PowerShell 中能运行以下命令。测试环境为 Python 3.12、Node.js 24。
 
    ```powershell
@@ -77,6 +77,8 @@ backup/
 - **客户端更新**　先运行 `Check.cmd`。遇到版本或指纹不匹配时停止，等待新适配。切勿改写校验值或将旧包手动复制到新版本目录。
 
 ## 故障排查
+
+v1.0.0 在首次进入搜索时才加载结果页，第一次搜索可能比之后稍慢。若遇到滚动延迟，请分别记录完全退出后重新启动的前 30 秒和静置一分钟后的表现，注明发生在推荐、综合动态还是视频动态。测试时保持窗口大小、预览设置和网络环境一致。[查看本版性能优化](CHANGELOG.md)
 
 | 现象 | 建议 |
 | --- | --- |

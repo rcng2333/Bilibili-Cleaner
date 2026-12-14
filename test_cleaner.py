@@ -9,6 +9,88 @@ import cleaner as c
 
 
 class LocalBuild(TestCase):
+    def test_search_cold_start(self):
+        _, entries, body = c.parse(c.BACKUP.read_bytes())
+        js = c.changes(entries, body)["render/assets/index.1f1d2768.js"].decode()
+        start = js.index("bcSearchStarted=A(false)")
+        src = js[start:js.index(",i=A(null)", start)]
+        start = js.index("let x=null;const D=R=>")
+        watchers = js[start:js.index('Ge("window/focusChange"', start)]
+        ready = js[js.index("window.handleSearchPageReady="):js.index(",window.handleJudgeGamepadActive=")]
+        script = """
+        const assert=require("node:assert/strict"), window={}, location={origin:"local"};
+        const A=value=>({value}), W=get=>({get value(){return get()}});
+        const c=A(""),r=A(""),l=A(false),f=A(true),w=A(false),i=A({contentWindow:{}});
+        const callbacks=[], calls=[], pending=new Map();
+        let timer=0;
+        const setTimeout=fn=>{pending.set(++timer,fn);return timer},clearTimeout=id=>pending.delete(id);
+        const se=(ref,fn,opts)=>{callbacks.push([ref,fn]);if(opts?.immediate)fn(ref.value)};
+        const set=(ref,v)=>{ref.value=v;for(const [key,fn] of callbacks)if(key===ref)fn(v)};
+        const b=()=>i.value.contentWindow.handleInitSearch?.(),S=()=>calls.push("submit"),
+              a=()=>{},t=a,n=a,F=a,y=a;
+        const """ + src + ";"+ ready + ";" + watchers.replace("return se(c", "se(c") + """
+        void 0;
+        set(c,"first");
+        assert.equal(s.value,null);
+        assert.equal(pending.size,0);
+        set(l,true);
+        assert.equal(s.value,"local/search.html");
+        assert.equal(pending.size,1);
+        set(c,"final");
+        i.value.contentWindow={isSearchReady:true,updateSearchParams:q=>calls.push(q.searchKeyword),
+                               handleInitSearch:()=>calls.push("init")};
+        window.handleSearchPageReady();
+        window.handleSearchPageReady();
+        assert.equal(pending.size,0);
+        assert.deepEqual(calls,["final","init","submit"]);
+        set(l,false);
+        assert.equal(s.value,"local/search.html");
+        """
+        subprocess.run(["node.exe", "-e", script], check=True)
+
+    def test_video_pool(self):
+        _, entries, body = c.parse(c.BACKUP.read_bytes())
+        js = c.changes(entries, body)["render/assets/MoreFeedback.71cafeee.js"].decode()
+        self.assertIn(c.FEED_VISIBILITY, js)
+        self.assertIn('t.scrollWrap?.startsWith(".dyn_video_scroll.")', js)
+        self.assertIn('t.bfsStyle==="pc-dynamic-cover"?"async":"auto"', js)
+        script = c.FEED_VISIBILITY + """
+        const assert=require('node:assert/strict');
+        const document={}, observers=[], he=value=>({value}), ni=ref=>ref?.value;
+        function gt(refs,cb,opts){
+            let clean;
+            assert.equal(opts.flush,'post');
+            cb(refs(),null,fn=>clean=fn);
+            return ()=>clean();
+        }
+        const cleanup=[],ms=stop=>cleanup.push(stop);
+        class IntersectionObserver {
+            constructor(cb,opts){this.cb=cb;this.opts=opts;this.items=new Set();observers.push(this)}
+            observe(x){this.items.add(x)}
+            unobserve(x){this.items.delete(x)}
+            disconnect(){assert.equal(this.items.size,0);this.done=true}
+        }
+        const root=he({}), cards=Array.from({length:30},()=>he({})), visible=cards.map(()=>he(false));
+        const left=cards.map((t,i)=>bcVideoLeft(t,visible[i],root).cardLeft);
+        assert.equal(observers.length,1);
+        const first=observers[0];
+        assert.deepEqual(first.opts,{root:root.value,rootMargin:'50px',threshold:0.1});
+        const entries=cards.map(({value},i)=>({target:value,isIntersecting:i<10,boundingClientRect:{x:i*300}}));
+        first.cb(entries);
+        assert.equal(visible.filter(v=>v.value).length,10);
+        assert.equal(left[4].value,1200);
+        bcVideoLeft(he({}),he(false));
+        assert.equal(observers[1].opts.rootMargin,'0px');
+        assert.equal(observers[1].opts.root,null);
+        cleanup[0]();
+        first.cb(entries.map(e=>({...e,isIntersecting:false})));
+        assert.equal(visible[0].value,true);
+        assert.equal(visible[1].value,false);
+        cleanup.slice(1).forEach(stop=>stop());
+        assert.ok(observers.every(o=>o.done));
+        """
+        subprocess.run(["node.exe", "-e", script], check=True)
+
     def test_shortcuts(self):
         for action in ("apply", "check", "restore", "pause-updates", "resume-updates"):
             wrapper = (c.ROOT / (action.title().replace("-", "") + ".cmd")).read_text(encoding="ascii")

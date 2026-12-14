@@ -8,7 +8,7 @@
 ![资源版本](https://img.shields.io/badge/热更新资源-1.21.1-f06491)
 [![GPL v3](https://img.shields.io/badge/License-GPL--3.0--only-5865a8)](LICENSE)
 
-[**下载源码 ZIP**](https://github.com/rcng2333/Bilibili-Cleaner/archive/refs/heads/main.zip) · [快速开始](#快速开始) · [暂停更新](#暂停更新) · [使用说明](USAGE.md) · [还原](#还原) · [反馈问题](https://github.com/rcng2333/Bilibili-Cleaner/issues)
+[**下载 v1.0.0 ZIP**](https://github.com/rcng2333/Bilibili-Cleaner/archive/refs/tags/v1.0.0.zip) · [更新日志](CHANGELOG.md) · [快速开始](#快速开始) · [暂停更新](#暂停更新) · [使用说明](USAGE.md) · [还原](#还原) · [反馈问题](https://github.com/rcng2333/Bilibili-Cleaner/issues)
 
 </div>
 
@@ -32,12 +32,12 @@
 | 播放与会员 | 移除普通视频页右侧指定广告位，收起番剧会员横幅和“我的”页非会员开通卡。保留正常会员功能。 |
 | 外观 | Material 3 风格圆角与 B 站粉，沿用客户端的深浅色切换。 |
 
-保留登录、播放、收藏、悬停预览及动态自动播放设置。补丁复用已有列表卡片，减少追加时的重复渲染。实际流畅度还受网络、视频解码和硬件影响，未验证固定的帧率提升。
+保留登录、播放、收藏、悬停预览及动态自动播放设置。v1.0.0 将搜索结果页改为按需加载，合并同一列表的视频卡可见性检查，并减少动态瀑布流重复布局。冷启动时仍可能有短暂滚动延迟。[查看完整改动与验证范围](CHANGELOG.md)
 
 ## 快速开始
 
 1. 准备 [Python](https://www.python.org/downloads/windows/) 3.12 或更高版本、[Node.js](https://nodejs.org/) 和 Windows PowerShell。已测试 Python 3.12 与 Node.js 24。日常使用无需安装 pip 或 npm 包。
-2. [下载 ZIP](https://github.com/rcng2333/Bilibili-Cleaner/archive/refs/heads/main.zip)，完整解压到可写且能长期保留的目录。先正常打开一次哔哩哔哩。
+2. [下载 ZIP](https://github.com/rcng2333/Bilibili-Cleaner/archive/refs/tags/v1.0.0.zip)，完整解压到可写且能长期保留的目录。先正常打开一次哔哩哔哩。
 3. 双击 **`Check.cmd`**。看到“只读检查通过”后，从系统托盘完全退出哔哩哔哩。
 4. 双击 **`Apply.cmd`**。看到“补丁已应用”后，照常启动客户端。
 

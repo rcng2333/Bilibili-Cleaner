@@ -46,6 +46,47 @@ HOME_KEYS = ('[me,pe,me.bvid,me.cardType,me.isDisliked,me.dislikeType,me.adRepor
              'd(t),d(n),d(j).isLogin,d(k),!!(d(t)<5&&v.value.length%4&&pe>=v.value.length-2)]')
 VIDEO_KEYS = '[c,x,c.aid,t.classKey]'
 
+# Reuse the browser's visibility snapshot for the feedback menu position.
+# Keep the original margin, threshold and Vue post-render ref lifecycle.
+FEED_VISIBILITY = """
+const bcVideoRoots = new WeakMap();
+function bcVideoLeft(el, visible, rootRef) {
+    const left = he(150);
+    const margin = rootRef ? "50px" : "0px";
+    const stop = gt(() => [ni(el), ni(rootRef)], ([target, root], old, cleanup) => {
+        if (!target) return;
+        const key = root || document;
+        let pools = bcVideoRoots.get(key);
+        if (!pools) bcVideoRoots.set(key, pools = new Map());
+        let pool = pools.get(margin);
+        if (!pool) {
+            const cards = new Map();
+            const observer = new IntersectionObserver(entries => {
+                for (const entry of entries) {
+                    const card = cards.get(entry.target);
+                    if (!card) continue;
+                    if (entry.isIntersecting) card.left.value = entry.boundingClientRect.x;
+                    card.visible.value = entry.isIntersecting;
+                }
+            }, {root:root || null, rootMargin:margin, threshold:0.1});
+            pools.set(margin, pool = {cards, observer});
+        }
+        pool.cards.set(target, {left, visible});
+        pool.observer.observe(target);
+        cleanup(() => {
+            pool.cards.delete(target);
+            pool.observer.unobserve(target);
+            if (!pool.cards.size) {
+                pool.observer.disconnect();
+                pools.delete(margin);
+            }
+        });
+    }, {immediate:true, flush:"post"});
+    ms(stop);
+    return {cardLeft:left};
+}
+"""
+
 # Measure just the changed cards, without forcing layout or watching scroll.
 # Vue's vnode hooks receive the component's root element as vnode.el.
 WATERFALL = """
@@ -54,7 +95,8 @@ const bcCardSizes = new ResizeObserver(entries => {
         const height = borderBoxSize[0].blockSize;
         if (height > 0) {
             const rows = Math.ceil((height + 12) / 4);
-            target.style.setProperty("--bc-rows", String(rows));
+            if (target.style.getPropertyValue("--bc-rows") !== String(rows))
+                target.style.setProperty("--bc-rows", String(rows));
         }
     }
 });
@@ -166,10 +208,25 @@ def changes(entries, body):
           ('v(R)?(m(),$(re,{key:6,content:', 'u("ul",{class:"bc-theme-slot"}),v(R)?(m(),$(re,{key:6,content:'),
           ('ze=()=>{const{scrollTop:A}=ya(w.value);I.value=A}',
            'ze=()=>{const{scrollTop:A}=ya(w.value);if((I.value>Ce)!==(A>Ce))I.value=A}'))
+    # Only use the shared observer in the two video feeds. Leave player,
+    # search, profile and library cards on their original lifecycle.
+    observe = ('gs(H,([{isIntersecting:Ee}])=>{x.value=Ee},'
+               't.rootRef&&{root:t.rootRef,rootMargin:"50px"})')
+    patch("MoreFeedback.71cafeee.js",
+          ('function gs(t,r,i={})', FEED_VISIBILITY + 'function gs(t,r,i={})'),
+          (observe + ';const{cardLeft:W}=l_(H)',
+           'const{cardLeft:W}=t.scrollWrap===".home_recommends"||'
+           't.scrollWrap?.startsWith(".dyn_video_scroll.")?bcVideoLeft(H,x,t.rootRef):('
+           + observe + ',l_(H))'),
+          ('alt:t.alt,loading:t.loading,onload:f,onerror:u',
+           'alt:t.alt,loading:t.loading,decoding:t.bfsStyle==="pc-common-cover-h"||'
+           't.bfsStyle==="pc-dynamic-cover"?"async":"auto",onload:f,onerror:u'))
     # Keep the native scroll threshold and preview timing. A stable onRemove
     # prop prevents Vue updating every dynamic card on each list append.
     patch("AllFeedFragment.22b04d9a.js",
           ('const Mt=()=>{const e=K(!0);', WATERFALL + 'const Mt=()=>{const e=K(!0);'),
+          ('d.isSpace||ge(C.value,o=>', 'd.isSpace||ge(C.value?.closest(".app_dynamic .dyn_all_scroll")?'
+           'C.value.querySelector(":scope > .feed_fragment--anchor")||C.value:C.value,o=>'),
           ('"data-tp":"dynLiveUp","data-scroll":"y"', '"data-tp":"dynLiveUp","data-scroll":"x"'),
           ('const q=(a,m)=>{if(a){u.value=u.value.filter(a);return}',
            'const bcHandlers=new WeakMap(),bcRemove=item=>{'
@@ -192,6 +249,21 @@ def changes(entries, body):
     # Match the original cross-page duplicate rule without rescanning the
     # complete reactive list for each incoming video. Keep the client's order.
     patch("index.1f1d2768.js",
+          # Keep the search controller mounted so shortcuts and search history
+          # work. Only start its hidden document and readiness poll on demand.
+          ('s=W(()=>`${location.origin}/search.html`),i=A(null),o=re(qi())',
+           'bcSearchStarted=A(false),s=W(()=>bcSearchStarted.value?'
+           '`${location.origin}/search.html`:null),i=A(null),o=re(qi())'),
+          ('se(c,R=>{R&&(r.value=c.value),U(R)},{immediate:!0}),se(l,R=>{R?(t(),a(),',
+           'se(c,R=>{R&&(r.value=c.value),bcSearchStarted.value&&U(R)},{immediate:!0}),'
+           'se(l,R=>{R?(t(),a(),'),
+          ('(y(),clearTimeout(x),n())}),Ge("window/focusChange",({data:R})=>{l.value',
+           '(y(),clearTimeout(x),n())}),se(l,open=>{if(open&&!w.value){'
+           'bcSearchStarted.value=true;U(c.value)}},{immediate:true}),'
+           'Ge("window/focusChange",({data:R})=>{l.value'),
+          ('window.handleSearchPageReady=()=>w.value=!0',
+           'window.handleSearchPageReady=()=>{if(l.value&&!w.value)U(c.value)}'),
+          ('u("div",a9,[w.value?L("",!0):', 'u("div",a9,[!bcSearchStarted.value||w.value?L("",!0):'),
           ('const Te=(ge.item||[]).filter(de=>de.goto!=="av"||v.value.every(be=>be.bvid!==de.bvid))',
            'const seenBvid=new Set(v.value.map(item=>item.bvid)),'
            'Te=(ge.item||[]).filter(de=>de.goto!=="ad"&&(de.goto!=="av"||!seenBvid.has(de.bvid)))'),

@@ -206,6 +206,12 @@ html.bili_dark {
 .app_home .vui_tabs--nav-text, .search-all-list .vui_tabs--nav-text {
   font-weight: 550;
 }
+/* Let Chromium prepare the scrolling surface before the first wheel input.
+   Keep native scrolling and avoid creating a layer for every video card. */
+.home_recommends.page_scroller,
+.app_dynamic :is(.dyn_all_scroll, .dyn_video_scroll).page_scroller {
+  will-change: scroll-position;
+}
 /* Dynamic page. Only the feed owns this grid, not profiles or detail dialogs. */
 .app_dynamic .app_dynamic--content-aside {
   width: clamp(184px, 13vw, 224px) !important;
@@ -236,14 +242,21 @@ html.bili_dark {
   padding: 16px 56px 16px 18px;
   flex-direction: column;
   justify-content: flex-start;
-  gap: 14px;
+  gap: 0;
 }
 @media (min-width: 1901px) {
   .app_dynamic .dyn_all_scroll .feed_fragment--wrapper {
     padding-right: clamp(76px, calc(25vw - 399px), 118px);
   }
 }
-.app_dynamic .dyn_all_scroll .feed_fragment--anchor { display: none; }
+/* The compact live strip only depends on width. Its observer must not
+   fire again when grid row spans change the height of the wrapper. */
+.app_dynamic .dyn_all_scroll .feed_fragment--anchor {
+  width: 100%;
+  height: 0;
+  flex: none;
+  visibility: hidden;
+}
 /* One horizontal strip, scrolled away with the feed. The client's own
    compact mode switches to avatar + name in smaller windows. */
 .app_dynamic .dyn_all_scroll .dynamic_live {
@@ -252,6 +265,7 @@ html.bili_dark {
   flex: none;
   width: 100%;
   padding-left: 0 !important;
+  margin-bottom: 14px;
 }
 .app_dynamic .dynamic_live--inner {
   display: flex;

@@ -96,6 +96,9 @@ async function test(page) {
         wrapper.style.cssText = 'display:flex;width:1694px';
         feed.replaceWith(wrapper);
         feed.style.removeProperty('width');
+        const anchor = document.createElement('div');
+        anchor.className = 'feed_fragment--anchor';
+        wrapper.append(anchor);
         wrapper.append(feed);
         wrapper.insertAdjacentHTML('beforeend', `<div class="dynamic_live">
           <div class="dynamic_live--inner"><div><h3 class="dynamic_live--item">Live</h3></div>
@@ -103,9 +106,26 @@ async function test(page) {
           </div></div>`);
     });
     await verify(4);
+    // The live strip used to observe wrapper height changes caused by
+    // writing card spans from within a ResizeObserver callback.
+    await page.evaluate(()=>{
+        window.widthSamples = [];
+        window.resizeErrors = [];
+        window.addEventListener("error", e => {
+            if (e.message.includes("ResizeObserver")) resizeErrors.push(e.message);
+        });
+        window.watchWidth = new ResizeObserver(([entry]) => widthSamples.push(entry.contentRect.width));
+        watchWidth.observe(document.querySelector('.feed_fragment--anchor'));
+    });
+    await verify(4);
+    await page.evaluate(()=>append([700, 900, 125, 980, 1410, 812]));
+    await verify(4);
+    assert.deepEqual(await page.evaluate(()=>[widthSamples.length, widthSamples[0]===feed.offsetWidth,resizeErrors]),[1,true,[]]);
     for (const width of [1694, 940, 620]) {
-        const layout = await page.evaluate(width=>{
+        const layout = await page.evaluate(async width=>{
             feed.parentElement.style.width = width+'px';
+            await new Promise(requestAnimationFrame);
+            await new Promise(requestAnimationFrame);
             const live = document.querySelector('.dynamic_live');
             const list = document.querySelector('.dynamic_live--ups');
             live.classList.toggle('dynamic_live--small', width<900);
@@ -120,6 +140,7 @@ async function test(page) {
     await verify(1);
     await page.evaluate(()=>document.querySelector('.dynamic_live').remove());
     await verify(1);
+    assert.deepEqual(await page.evaluate(()=>[widthSamples.length,resizeErrors,feed.offsetTop===feed.parentElement.offsetTop+16]),[3,[],true]);
     console.log('Passed append, expand, remove, resize and card spacing checks.');
 }
 (async()=>{
