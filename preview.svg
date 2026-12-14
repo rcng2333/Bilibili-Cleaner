@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="570" viewBox="0 0 1220 570">
+<title>综合动态 · 四列瀑布流布局示意</title>
+<defs>
+<linearGradient id="sky" x2="0.8" y2="1"><stop stop-color="#38426b"/><stop offset="1" stop-color="#ffb997"/></linearGradient>
+<linearGradient id="sea" x2="0.2" y2="1"><stop stop-color="#135675"/><stop offset="1" stop-color="#8ed5cd"/></linearGradient>
+<linearGradient id="sun" x2="1" y2="1"><stop stop-color="#c25171"/><stop offset="1" stop-color="#ffc478"/></linearGradient>
+<clipPath id="frame"><rect width="1220" height="570" rx="20"/></clipPath>
+<clipPath id="thumb"><rect width="210" height="115" rx="9"/></clipPath>
+<g id="mountains"><rect width="210" height="115" fill="url(#sky)"/><circle cx="150" cy="45" r="24" fill="#fff2ce"/>
+<path fill="#614c70" d="M0 94 51 51 86 78 117 61 178 85 210 55V115H0"/>
+<path fill="#2b314d" d="M0 59 32 77 64 70 132 102 210 78V115H0"/></g>
+<g id="tides"><rect width="210" height="115" fill="url(#sea)"/><circle cx="57" cy="37" r="19" fill="#e8faea"/>
+<path fill="#27627b" d="M0 72Q46 35 111 73T230 56V120H0"/><path fill="#173e59" d="M0 86Q70 108 134 73T220 81V120H0"/>
+<path fill="none" stroke="#8fdcd5" stroke-width="2" d="M16 84q48 13 85 0m38-6q36-17 56-11"/></g>
+<g id="orange"><rect width="210" height="115" fill="url(#sun)"/>
+<circle cx="96" cy="98" r="70" fill="#a53a59"/><circle cx="96" cy="98" r="48" fill="#ff8968"/><circle cx="96" cy="98" r="28" fill="#ffd68d"/>
+<path fill="#572944" d="M136 115 210 24V115H0V69L58 115Z"/></g>
+<g id="sound"><rect width="210" height="115" fill="#383053"/><rect x="9" y="53.5" width="4" rx="2" height="8" fill="#fd96bb"/><rect x="16" y="53" width="4" rx="2" height="9" fill="#fd96bb"/><rect x="23" y="48.5" width="4" rx="2" height="18" fill="#fd96bb"/><rect x="30" y="42.5" width="4" rx="2" height="30" fill="#fd96bb"/><rect x="37" y="39" width="4" rx="2" height="37" fill="#fd96bb"/><rect x="44" y="42.5" width="4" rx="2" height="30" fill="#fd96bb"/><rect x="51" y="49.5" width="4" rx="2" height="16" fill="#fd96bb"/><rect x="58" y="53.5" width="4" rx="2" height="8" fill="#fd96bb"/><rect x="65" y="48" width="4" rx="2" height="19" fill="#fd96bb"/><rect x="72" y="35.5" width="4" rx="2" height="44" fill="#fd96bb"/><rect x="79" y="24" width="4" rx="2" height="67" fill="#fd96bb"/><rect x="86" y="23" width="4" rx="2" height="69" fill="#fd96bb"/><rect x="93" y="33.5" width="4" rx="2" height="48" fill="#fd96bb"/><rect x="100" y="47.5" width="4" rx="2" height="20" fill="#fd96bb"/><rect x="107" y="53.5" width="4" rx="2" height="8" fill="#fd96bb"/><rect x="114" y="46.5" width="4" rx="2" height="22" fill="#c3b3ff"/><rect x="121" y="33" width="4" rx="2" height="49" fill="#c3b3ff"/><rect x="128" y="23.5" width="4" rx="2" height="68" fill="#c3b3ff"/><rect x="135" y="25.5" width="4" rx="2" height="64" fill="#c3b3ff"/><rect x="142" y="37" width="4" rx="2" height="41" fill="#c3b3ff"/><rect x="149" y="49" width="4" rx="2" height="17" fill="#c3b3ff"/><rect x="156" y="53.5" width="4" rx="2" height="8" fill="#c3b3ff"/><rect x="163" y="49.5" width="4" rx="2" height="16" fill="#c3b3ff"/><rect x="170" y="43" width="4" rx="2" height="29" fill="#c3b3ff"/><rect x="177" y="41.5" width="4" rx="2" height="32" fill="#c3b3ff"/><rect x="184" y="45" width="4" rx="2" height="25" fill="#c3b3ff"/><rect x="191" y="50.5" width="4" rx="2" height="14" fill="#c3b3ff"/><rect x="198" y="53.5" width="4" rx="2" height="8" fill="#c3b3ff"/></g>
+</defs>
+<g clip-path="url(#frame)" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="14" fill="#ebebef">
+<rect width="1220" height="570" fill="#101013"/>
+<path fill="#19191e" d="M0 0H1220V60H226V570H0Z"/>
+<rect width="60" height="570" fill="#221e24"/>
+<text x="78" y="37" fill="#ff7ba8" font-weight="bold" font-size="19">Bilibili Cleaner</text>
+<text x="562" y="36" fill="#ff7ba8" font-weight="bold" font-size="17">综合</text>
+<text x="626" y="36" font-size="17">视频</text><rect x="570" y="49" width="18" height="3" fill="#ff7ba8"/>
+<rect x="914" y="15" width="205" height="30" rx="15" fill="#26262c"/><text x="930" y="35" fill="#a9a9b6" font-size="13">搜索感兴趣的视频</text>
+<path d="M1137 31h12m13-6h10v10h-10Zm25 0 10 10m-10 0 10-10" fill="none" stroke="#9898a7" stroke-width="1.6"/>
+<rect x="7" y="253" width="46" height="38" rx="18" fill="#492837"/>
+<g text-anchor="middle"><text x="30" y="222">首页</text><text x="30" y="277" fill="#ff83ab">动态</text><text x="30" y="332">我的</text><text x="30" y="387">设置</text></g>
+<rect x="70" y="75" width="144" height="39" rx="12" fill="#39232f"/><text x="93" y="100" fill="#ff87ac">●　全部动态</text>
+<rect x="242" y="75" width="950" height="62" rx="15" fill="#1c1c22"/>
+<text x="260" y="100" font-weight="bold">关注直播</text><text x="260" y="120" fill="#adadb9" font-size="12">更多  ›</text><circle cx="94" cy="142" r="13" fill="#d6979a"/><text x="118" y="147">山野日记</text>
+<g transform="translate(386 106)"><circle r="17" fill="#d6979a" stroke="#ff78a5" stroke-width="2"/><text x="30" y="-1">山野日记</text><text x="30" y="17" fill="#ff85ae" font-size="12">● 直播中</text></g>
+<circle cx="94" cy="189" r="13" fill="#62b7bd"/><text x="118" y="194">潮汐电台</text>
+<g transform="translate(591 106)"><circle r="17" fill="#62b7bd" stroke="#ff78a5" stroke-width="2"/><text x="30" y="-1">潮汐电台</text><text x="30" y="17" fill="#ff85ae" font-size="12">● 直播中</text></g>
+<circle cx="94" cy="236" r="13" fill="#ef9963"/><text x="118" y="241">设计手记</text>
+<g transform="translate(796 106)"><circle r="17" fill="#ef9963" stroke="#ff78a5" stroke-width="2"/><text x="30" y="-1">设计手记</text><text x="30" y="17" fill="#ff85ae" font-size="12">● 直播中</text></g>
+<circle cx="94" cy="283" r="13" fill="#9b86d6"/><text x="118" y="288">微光唱片</text>
+<g transform="translate(1001 106)"><circle r="17" fill="#9b86d6" stroke="#ff78a5" stroke-width="2"/><text x="30" y="-1">微光唱片</text><text x="30" y="17" fill="#ff85ae" font-size="12">● 直播中</text></g>
+<circle cx="94" cy="330" r="13" fill="#659cce"/><text x="118" y="335">海岸线</text>
+<circle cx="94" cy="377" r="13" fill="#ce8096"/><text x="118" y="382">晚风放映室</text>
+<circle cx="94" cy="424" r="13" fill="#817fd0"/><text x="118" y="429">声音收集站</text>
+<circle cx="94" cy="471" r="13" fill="#cf7b56"/><text x="118" y="476">几何杂志</text>
+<circle cx="94" cy="518" r="13" fill="#72b59e"/><text x="118" y="523">飞行日记</text>
+<g transform="translate(242 151)"><rect width="230" height="265" rx="15" fill="#1c1c22"/><circle cx="24" cy="25" r="13" fill="#d6979a"/><text x="46" y="29" font-weight="bold">山野日记</text><text x="195" y="26" fill="#acacb3">···</text>
+<g transform="translate(10 49)" clip-path="url(#thumb)"><use href="#mountains"/></g>
+<text x="12" y="186">日落之前，最后一班缆车</text>
+<text x="12" y="207" font-size="13" fill="#a6a6b5">徒步路线和拍摄地点整理好了。</text>
+<text x="12" y="227" font-size="13" fill="#a6a6b5">#山间散步  #黄昏</text>
+<text x="18" y="254" fill="#9898aa" font-size="12">转发　2　　 评论　5　　 赞　25</text></g>
+<g transform="translate(482 151)"><rect width="230" height="221" rx="15" fill="#1c1c22"/><circle cx="24" cy="25" r="13" fill="#62b7bd"/><text x="46" y="29" font-weight="bold">潮汐电台</text><text x="195" y="26" fill="#acacb3">···</text>
+<g transform="translate(10 49)" clip-path="url(#thumb)"><use href="#tides"/></g>
+<text x="12" y="186">在海边听一场夏天</text>
+
+
+<text x="18" y="210" fill="#9898aa" font-size="12">转发　3　　 评论　6　　 赞　26</text></g>
+<g transform="translate(722 151)"><rect width="230" height="245" rx="15" fill="#1c1c22"/><circle cx="24" cy="25" r="13" fill="#ef9963"/><text x="46" y="29" font-weight="bold">设计手记</text><text x="195" y="26" fill="#acacb3">···</text>
+<g transform="translate(10 49)" clip-path="url(#thumb)"><use href="#orange"/></g>
+<text x="12" y="186">从三个圆开始画海报</text>
+<text x="12" y="207" font-size="13" fill="#a6a6b5">第 3 期配色练习</text>
+
+<text x="18" y="234" fill="#9898aa" font-size="12">转发　4　　 评论　7　　 赞　27</text></g>
+<g transform="translate(962 151)"><rect width="230" height="286" rx="15" fill="#1c1c22"/><circle cx="24" cy="25" r="13" fill="#9b86d6"/><text x="46" y="29" font-weight="bold">微光唱片</text><text x="195" y="26" fill="#acacb3">···</text>
+<g transform="translate(10 49)" clip-path="url(#thumb)"><use href="#sound"/></g>
+<text x="12" y="186">夜间歌单 · 现场录音</text>
+<text x="12" y="207" font-size="13" fill="#a6a6b5">本周选了六段现场录音。</text>
+<text x="12" y="227" font-size="13" fill="#a6a6b5">戴上耳机，一起听听看。</text>
+<text x="18" y="275" fill="#9898aa" font-size="12">转发　5　　 评论　8　　 赞　28</text></g>
+<g transform="translate(482 384)"><rect width="230" height="221" rx="15" fill="#1c1c22"/><circle cx="24" cy="25" r="13" fill="#817fd0"/><text x="46" y="29" font-weight="bold">声音收集站</text><text x="195" y="26" fill="#acacb3">···</text>
+<g transform="translate(10 49)" clip-path="url(#thumb)"><use href="#sound"/></g>
+<text x="12" y="186">城市里的声音</text>
+
+
+<text x="18" y="210" fill="#9898aa" font-size="12">转发　8　　 评论　11　　 赞　31</text></g>
+<g transform="translate(242 428)"><rect width="230" height="265" rx="15" fill="#1c1c22"/><circle cx="24" cy="25" r="13" fill="#659cce"/><text x="46" y="29" font-weight="bold">海岸线</text><text x="195" y="26" fill="#acacb3">···</text>
+<g transform="translate(10 49)" clip-path="url(#thumb)"><use href="#tides"/></g>
+<text x="12" y="186">沿着海岸线慢慢走</text>
+<text x="12" y="207" font-size="13" fill="#a6a6b5">徒步路线和拍摄地点整理好了。</text>
+<text x="12" y="227" font-size="13" fill="#a6a6b5">#山间散步  #黄昏</text>
+<text x="18" y="254" fill="#9898aa" font-size="12">转发　6　　 评论　9　　 赞　29</text></g>
+<g transform="translate(722 408)"><rect width="230" height="245" rx="15" fill="#1c1c22"/><circle cx="24" cy="25" r="13" fill="#ce8096"/><text x="46" y="29" font-weight="bold">晚风放映室</text><text x="195" y="26" fill="#acacb3">···</text>
+<g transform="translate(10 49)" clip-path="url(#thumb)"><use href="#mountains"/></g>
+<text x="12" y="186">山的另一边</text>
+<text x="12" y="207" font-size="13" fill="#a6a6b5">第 3 期配色练习</text>
+
+<text x="18" y="234" fill="#9898aa" font-size="12">转发　7　　 评论　10　　 赞　30</text></g>
+<g transform="translate(962 449)"><rect width="230" height="286" rx="15" fill="#1c1c22"/><circle cx="24" cy="25" r="13" fill="#cf7b56"/><text x="46" y="29" font-weight="bold">几何杂志</text><text x="195" y="26" fill="#acacb3">···</text>
+<g transform="translate(10 49)" clip-path="url(#thumb)"><use href="#orange"/></g>
+<text x="12" y="186">暖色练习</text>
+<text x="12" y="207" font-size="13" fill="#a6a6b5">本周选了六段现场录音。</text>
+<text x="12" y="227" font-size="13" fill="#a6a6b5">戴上耳机，一起听听看。</text>
+<text x="18" y="275" fill="#9898aa" font-size="12">转发　9　　 评论　12　　 赞　32</text></g>
+</g></svg>

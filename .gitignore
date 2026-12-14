@@ -1,0 +1,13 @@
+/backup/
+*.asar
+__pycache__/
+*.py[cod]
+node_modules/
+*.log
+.env*
+.venv/
+/.publish/
+*.zip
+*.exe
+*.bak
+.bili-clean-*
