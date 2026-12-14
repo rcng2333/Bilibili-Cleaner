@@ -90,6 +90,11 @@
 
 命令行、主题修改、备份迁移、测试与报错处理见 [使用说明](USAGE.md)。
 
+## 贡献者
+
+- [rcng2333](https://github.com/rcng2333) 发起项目，提出功能需求和界面设计建议，在本机试用并反馈问题。
+- [OpenAI Codex](https://github.com/codex) 根据需求和反馈编写了补丁脚本、界面样式、自动化测试和项目文档。
+
 ## 致谢与许可
 
 参考 [TG-Twilight / Gameware-Cleaner](https://github.com/TG-Twilight/Gameware-Cleaner) 的界面精简、备份还原思路和文档组织。感谢原项目作者。
